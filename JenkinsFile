@@ -62,7 +62,7 @@ pipeline {
                         -DgeneratePom=true \
                         -Dusername="$NEXUS_USER" \
                         -Dpassword="$NEXUS_PASS"
-                    '''
+                       '''
                 }
             }
         }
