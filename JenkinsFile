@@ -28,14 +28,14 @@ pipeline {
         stage('sonarqube analysis') {
             steps {
                 withCredentials([string(
-                    credentialsId: 'sonar-token',
-                    variable: 'SONAR_TOKEN'
+                    credentialsId: 'sonarqube',
+                    variable: 'SONARQUBE'
                 )]) {
                     sh '''
                         ./mvnw -B sonar:sonar \
                           -Dsonar.projectKey=petclinic \
                           -Dsonar.host.url=http://13.211.237.92:6004 \
-                          -Dsonar.token=$SONAR_TOKEN
+                          -Dsonar.token=$SONARQUBE
                     '''
                 }
             }
