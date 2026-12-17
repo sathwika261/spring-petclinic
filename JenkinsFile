@@ -58,7 +58,7 @@ pipeline {
                         -Dpackaging=jar \
                         -Dfile=target/spring-petclinic-4.0.0-SNAPSHOT.jar \
                         -DrepositoryId=nexus-releases \
-                        -Durl=http://15.135.67.142:6005/repository/maven-snapshots/ \
+                        -Durl=http://15.135.67.142:6005/repository/pet/ \
                         -DgeneratePom=true \
                         -Dusername="$NEXUS_USER" \
                         -Dpassword="$NEXUS_PASS"
