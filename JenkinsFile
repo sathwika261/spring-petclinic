@@ -25,6 +25,15 @@ pipeline {
                 sh './mvnw -B clean verify'
             }
         }
+        stage('sonarqube analysis') {
+            steps {
+                sonar-scanner \
+                  -Dsonar.projectKey=petclinic \
+                  -Dsonar.sources=. \
+                  -Dsonar.host.url=http://13.211.237.92:6004 \
+                  -Dsonar.token=sqp_59b980280af1210ff05f02cc546f2b128623f5f2
+            }
+        }
     }
 
     post {
