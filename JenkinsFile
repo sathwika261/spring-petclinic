@@ -6,6 +6,11 @@ pipeline {
         timestamps()
     }
 
+    environment {
+        NEXUS_REGISTRY = '15.135.67.142:5000'
+        IMAGE_NAME = 'spring-petclinic'
+    }
+
     stages {
 
         stage('Checkout') {
@@ -14,10 +19,11 @@ pipeline {
             }
         }
 
-        stage('Check Java') {
+        stage('Check Java and Maven') {
             steps {
                 sh 'java -version'
                 sh './mvnw -version'
+                sh 'docker --version'
             }
         }
 
@@ -43,7 +49,17 @@ pipeline {
             }
         }
 
-        stage('Upload Artifact to Nexus') {
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    docker build -t ${NEXUS_REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} .
+                    docker tag ${NEXUS_REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} \
+                        ${NEXUS_REGISTRY}/${IMAGE_NAME}:latest
+                '''
+            }
+        }
+
+        stage('Login to Nexus Docker Registry') {
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'nexus-credentials',
@@ -52,35 +68,21 @@ pipeline {
                 )]) {
                     sh '''
                         set +x
-                        umask 077
-                        mkdir -p .maven
-
-                        cat > .maven/settings.xml <<EOF
-<settings>
-    <servers>
-        <server>
-            <id>pet</id>
-            <username>${NEXUS_USER}</username>
-            <password>${NEXUS_PASS}</password>
-        </server>
-    </servers>
-</settings>
-EOF
-
-                        trap 'rm -f .maven/settings.xml' EXIT
-
-                        ./mvnw -B -s .maven/settings.xml \
-                          org.apache.maven.plugins:maven-deploy-plugin:3.1.4:deploy-file \
-                          -DgroupId=org.springframework.samples \
-                          -DartifactId=spring-petclinic \
-                          -Dversion=4.0.0-SNAPSHOT \
-                          -Dpackaging=jar \
-                          -Dfile=target/spring-petclinic-4.0.0-SNAPSHOT.jar \
-                          -DrepositoryId=pet \
-                          -Durl=http://15.135.67.142:6005/repository/pet/ \
-                          -DgeneratePom=true
+                        printf '%s' "$NEXUS_PASS" | docker login \
+                            "$NEXUS_REGISTRY" \
+                            --username "$NEXUS_USER" \
+                            --password-stdin
                     '''
                 }
+            }
+        }
+
+        stage('Push Docker Image to Nexus') {
+            steps {
+                sh '''
+                    docker push ${NEXUS_REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}
+                    docker push ${NEXUS_REGISTRY}/${IMAGE_NAME}:latest
+                '''
             }
         }
     }
