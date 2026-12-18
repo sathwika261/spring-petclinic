@@ -6,10 +6,13 @@ pipeline {
         timestamps()
     }
 
-    environment {
-        NEXUS_REGISTRY = '15.135.67.142:5000'
-        IMAGE_NAME = 'spring-petclinic'
-    }
+   environment {
+    NEXUS_REGISTRY = '15.135.67.142:5000'
+    IMAGE_NAME = 'spring-petclinic'
+
+    // Docker host gateway from Jenkins container
+    SPRING_DOCKER_COMPOSE_HOST = '172.18.0.1'
+}
 
     stages {
 
